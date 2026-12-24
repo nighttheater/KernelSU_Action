@@ -25,3 +25,28 @@ diff --git a/kernel/reboot.c b/kernel/reboot.c
  	/* We only trust the superuser with rebooting the system. */
  	if (!ns_capable(pid_ns->user_ns, CAP_SYS_BOOT))
  		return -EPERM;
+diff --git a/drivers/kernelsu/policy/uid_policy.c b/drivers/kernelsu/policy/uid_policy.c
+--- a/drivers/kernelsu/policy/uid_policy.c
++++ b/drivers/kernelsu/policy/uid_policy.c
+@@ -8,10 +8,21 @@
+ #include <linux/poll.h>
+ #include <linux/slab.h>
+ #include <linux/uaccess.h>
++#include <linux/version.h>
+ 
+ #include "policy/allowlist.h"
+ #include "policy/uid_policy.h"
+ #include "uapi/supercall.h"
++
++#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 16, 0)
++#ifndef EPOLLIN
++#define EPOLLIN POLLIN
++#endif
++#ifndef EPOLLRDNORM
++#define EPOLLRDNORM POLLRDNORM
++#endif
++typedef unsigned int __poll_t;
++#endif
+ 
+ DEFINE_MUTEX(ksu_uid_policy_mutex);
+ static atomic64_t policy_generation = ATOMIC64_INIT(1);
